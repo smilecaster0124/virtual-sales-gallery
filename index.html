@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurelia Residences · Virtual Sales Gallery</title>
+<meta name="description" content="Explore every residence before it is built: pick a floor, see live availability, step inside in 360° and view floor plans.">
+<link rel="stylesheet" href="css/lenis.css">
+<link rel="stylesheet" href="css/psv.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Back to top"><span class="brand-mark">A</span><span class="brand-name" data-bind="name">Aurelia</span></a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#residences">Residences</a>
+    <a href="#masterplan">Masterplan</a>
+    <a href="#tour">360° Tour</a>
+    <a href="#plans">Floor plans</a>
+    <a href="#location">Location</a>
+  </nav>
+  <a class="btn btn-gold btn-sm" href="#enquire">Book a site visit</a>
+</header>
+
+<main id="top">
+
+  <!-- HERO: the tower rises floor by floor as you scroll -->
+  <section class="hero" id="hero">
+    <div class="hero-pin">
+      <div class="hero-sky"></div>
+      <div class="hero-stars" aria-hidden="true"></div>
+      <svg class="hero-city" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <svg class="hero-tower" id="heroTower" viewBox="0 0 420 900" aria-hidden="true"></svg>
+      <div class="hero-copy hero-copy-1">
+        <p class="eyebrow">Virtual sales gallery · Concept</p>
+        <h1 class="display">Your buyers can’t walk through a home<br><em>that isn’t built yet.</em></h1>
+        <p class="lede">So this website builds it for them, floor by floor.</p>
+        <div class="scroll-cue"><span></span>Scroll to build</div>
+      </div>
+      <div class="hero-copy hero-copy-2">
+        <p class="eyebrow" data-bind="location">Sector 00, Gurugram</p>
+        <h2 class="display big"><span data-bind="fullName">Aurelia Residences</span></h2>
+        <p class="lede">Pick a floor. See what’s available. Step inside in 360°.<br>One link replaces the brochure, the PDF and the sample flat.</p>
+        <div class="hero-stats" id="heroStats"></div>
+        <div class="hero-ctas">
+          <a class="btn btn-gold" href="#residences">Choose your residence</a>
+          <a class="btn btn-ghost" href="#tour">Step inside in 360°</a>
+        </div>
+      </div>
+      <div class="floor-counter" aria-hidden="true"><span id="floorCount">00</span><small>floors</small></div>
+    </div>
+  </section>
+
+  <!-- STACKING PLAN / FLOOR PICKER -->
+  <section class="section dark" id="residences">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">01 · Live availability</p>
+        <h2 class="display">Pick your floor.</h2>
+        <p class="lede narrow">Every residence on every floor, colour-coded in real time. Hover a floor, then open any residence to see its price, plan and 360° tour.</p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter residences"></div>
+      <div class="stack-grid">
+        <div class="stack-wrap">
+          <svg id="stackSvg" class="stack-svg" role="img" aria-label="Stacking plan of the tower"></svg>
+          <div class="legend">
+            <span><i class="dot available"></i>Available</span><span><i class="dot hold"></i>On hold</span><span><i class="dot sold"></i>Sold</span>
+          </div>
+        </div>
+        <div class="floor-panel" id="floorPanel" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MASTERPLAN -->
+  <section class="section dark alt" id="masterplan">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">02 · Masterplan</p>
+        <h2 class="display">The whole site, <em>from above.</em></h2>
+        <p class="lede narrow">Tap a villa plot for its size, price and status, or a numbered pin to see what’s planned there.</p>
+      </div>
+      <div class="mp-grid">
+        <div class="mp-canvas"><svg id="mpSvg" viewBox="0 0 1000 680" role="img" aria-label="Site masterplan"></svg><div class="tip" id="mpTip" hidden></div></div>
+        <aside class="mp-side" id="mpSide"></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 360 TOUR -->
+  <section class="section dark" id="tour">
+    <div class="wrap">
+      <div class="section-head row">
+        <div>
+          <p class="eyebrow">03 · Step inside</p>
+          <h2 class="display">Every residence, <em>in 360°.</em></h2>
+        </div>
+        <p class="lede narrow">Drag to look around. Tap the gold pins to walk from room to room. On mobile, turn your phone sideways or go full screen.</p>
+      </div>
+      <div class="tour-tabs" id="tourTabs" role="tablist" aria-label="Rooms"></div>
+      <div class="tour-frame">
+        <div id="viewer" class="viewer"></div>
+        <div class="tour-chip" id="tourChip"></div>
+      </div>
+      <p class="fineprint">Concept renders created for this demo. In a live project these are replaced by the architect’s 360° renders or drone panoramas.</p>
+    </div>
+  </section>
+
+  <!-- FLOOR PLANS -->
+  <section class="section paper" id="plans">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">04 · Floor plans</p>
+        <h2 class="display">Room by room, <em>to the inch.</em></h2>
+      </div>
+      <div class="plan-tabs" id="planTabs" role="tablist" aria-label="Residence types"></div>
+      <div class="plan-grid">
+        <div class="plan-canvas"><svg id="planSvg" role="img" aria-label="Floor plan"></svg></div>
+        <aside class="plan-side" id="planSide"></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION -->
+  <section class="section dark" id="location">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">05 · Location</p>
+        <h2 class="display">Everything, <em>minutes away.</em></h2>
+      </div>
+      <div class="loc-grid">
+        <div class="loc-map"><svg id="locSvg" viewBox="0 0 1000 620" role="img" aria-label="Location map"></svg></div>
+        <ol class="loc-list" id="locList"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS & AMENITIES -->
+  <section class="section paper" id="specs">
+    <div class="wrap two-col">
+      <div>
+        <p class="eyebrow">06 · Specifications</p>
+        <h2 class="display">Built to <em>last.</em></h2>
+        <dl class="spec-list" id="specList"></dl>
+      </div>
+      <div>
+        <p class="eyebrow">Amenities</p>
+        <h2 class="display">Life, <em>beyond the door.</em></h2>
+        <ul class="amen-list" id="amenList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENQUIRY -->
+  <section class="section dark enquire" id="enquire">
+    <div class="wrap two-col">
+      <div>
+        <p class="eyebrow">07 · Visit</p>
+        <h2 class="display">See it, <em>then see it built.</em></h2>
+        <p class="lede">Book a private walkthrough of the experience centre, or ask for the price sheet of the residence you liked.</p>
+        <a class="btn btn-ghost" id="waBtn" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
+      <form class="form" id="enquiryForm" novalidate>
+        <label>Full name<input name="name" required autocomplete="name"></label>
+        <label>Mobile number<input name="phone" required inputmode="tel" autocomplete="tel"></label>
+        <label>Email<input name="email" type="email" autocomplete="email"></label>
+        <label>Interested in<select name="interest" id="interestSel"></select></label>
+        <label>Preferred visit date<input name="date" type="date"></label>
+        <button class="btn btn-gold" type="submit">Request a callback</button>
+        <p class="form-note">Demo form: in a live project, leads go straight to your CRM and WhatsApp.</p>
+        <div class="form-done" id="formDone" hidden></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-row">
+    <div><strong data-bind="fullName">Aurelia Residences</strong> · <span data-bind="rera"></span></div>
+    <div class="fineprint">Concept demo. Project, renders, prices and availability are illustrative and do not represent a real development.</div>
+  </div>
+</footer>
+
+<!-- Residence detail drawer -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-scrim" data-close></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <button class="drawer-x" data-close aria-label="Close">×</button>
+    <div id="drawerBody"></div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="data/project.js"></script>
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/vendor/psv.bundle.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
