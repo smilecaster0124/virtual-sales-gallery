@@ -1,107 +1,93 @@
 /*
- * PROJECT DATA — edit this file to rebrand the gallery for a new developer.
- * Everything on the site (names, prices, availability, plots, rooms, landmarks)
- * is read from here. Status values: "available" | "hold" | "sold".
- * All figures below are illustrative for the concept demo.
+ * PROJECT DATA: edit this file to rebrand the gallery for a new developer.
+ * Names, prices, availability, rooms, photos and landmarks are all read from here.
+ * Status values: "available" | "hold" | "sold". All figures are illustrative (concept demo).
  */
 window.PROJECT = {
   name: "Aurelia",
   fullName: "Aurelia Residences",
-  developer: "Aurelia Developers (concept)",
-  tagline: "Sell before the first shovel.",
-  location: "Sector 00, Gurugram",
-  rera: "RERA No. XXXX/XXXX (placeholder)",
-  possession: "Dec 2029",
-  landArea: "4.2 acres",
-  whatsapp: "910000000000", // country code + number, no "+"
+  location: "Seafront, Mumbai",
+  rera: "RERA No. P0000000000 (placeholder)",
+  possession: "2030",
+  landArea: "3.1",
+  whatsapp: "910000000000",
   priceNote: "Indicative all-inclusive price, excluding stamp duty and registration.",
 
-  floors: 24,                 // residential floors
-  penthouseFloors: [23, 24],  // floors that use the penthouse layout
+  floors: 38,
+  penthouseFloors: [37, 38],
 
-  // Unit types. "rooms" lists the 360° rooms a buyer can step into for this type.
   types: {
-    T2:  { name: "2 BHK", label: "Type T2", bhk: 2, baths: 2, balconies: 1, carpet: 1010, superArea: 1350, basePrice: 2.15, rooms: ["living", "kitchen", "bedroom"] },
-    T3:  { name: "3 BHK", label: "Type T3", bhk: 3, baths: 3, balconies: 2, carpet: 1560, superArea: 2050, basePrice: 3.25, rooms: ["living", "kitchen", "bedroom"] },
-    T3S: { name: "3 BHK + Study", label: "Type T3S", bhk: 3, baths: 3, balconies: 2, carpet: 1890, superArea: 2450, basePrice: 3.90, rooms: ["living", "kitchen", "bedroom"] },
-    PH:  { name: "4 BHK Sky Penthouse", label: "Type PH", bhk: 4, baths: 5, balconies: 1, carpet: 3650, superArea: 4800, basePrice: 8.60, rooms: ["terrace", "living", "kitchen", "bedroom"] },
+    T2:  { name: "2 BHK", label: "Type T2", bhk: 2, baths: 2, carpet: 1080, basePrice: 3.95, rooms: ["living", "bedroom", "bath", "balcony"] },
+    T3:  { name: "3 BHK", label: "Type T3", bhk: 3, baths: 3, carpet: 1640, basePrice: 6.40, rooms: ["living", "bedroom", "bath", "balcony"] },
+    T3S: { name: "3 BHK + Study", label: "Type T3S", bhk: 3, baths: 3, carpet: 1960, basePrice: 7.90, rooms: ["living", "bedroom", "bath", "balcony"] },
+    PH:  { name: "4 BHK Sky Penthouse", label: "Type PH", bhk: 4, baths: 5, carpet: 4100, basePrice: 18.50, rooms: ["terrace", "living", "bedroom", "bath", "balcony"] },
   },
-
-  // Unit positions on a standard floor (key plan quadrants) and on penthouse floors.
   standardStack: [
-    { no: "01", type: "T3",  facing: "North-East", view: "Central lawn" },
-    { no: "02", type: "T2",  facing: "North-West", view: "Clubhouse & pool" },
-    { no: "03", type: "T3S", facing: "South-West", view: "City skyline" },
-    { no: "04", type: "T3",  facing: "South-East", view: "Golf course" },
+    { no: "01", type: "T3",  facing: "Sea-facing (West)", view: "Arabian Sea" },
+    { no: "02", type: "T2",  facing: "North", view: "City skyline" },
+    { no: "03", type: "T3S", facing: "Sea-facing (South-West)", view: "Sea & sunset" },
+    { no: "04", type: "T3",  facing: "East", view: "Garden & city" },
   ],
   penthouseStack: [
-    { no: "01", type: "PH", facing: "North-East", view: "Panoramic, 270°" },
-    { no: "02", type: "PH", facing: "South-West", view: "Panoramic, 270°" },
+    { no: "01", type: "PH", facing: "Sea-facing, 270°", view: "Panoramic sea & city" },
+    { no: "02", type: "PH", facing: "City-facing, 270°", view: "Panoramic city" },
   ],
+  overrides: { "27-03": "available", "38-01": "hold", "37-02": "available" },
 
-  // Optional manual overrides: "floor-unit": status
-  overrides: { "19-03": "available", "24-01": "hold", "23-02": "available" },
-
-  // 360° rooms. Panoramas live in assets/pano/. yaw/pitch are in radians.
-  rooms: {
-    living:  { title: "Living & dining", file: "assets/pano/living.jpg",  thumb: "assets/pano/living-thumb.jpg",  yaw: -0.75,
-      hotspots: [
-        { go: "kitchen", label: "Kitchen", yaw: -1.3, pitch: -0.08 },
-        { go: "bedroom", label: "Master bedroom", yaw: 2.55, pitch: -0.05 },
-        { info: "Floor-to-ceiling glazing · 3.15 m ceiling height", yaw: 0.05, pitch: 0.22 },
-        { info: "Engineered oak flooring throughout", yaw: 0.9, pitch: -0.55 },
-        { info: "Fluted walnut media wall", yaw: 1.35, pitch: 0.05 },
-      ] },
-    kitchen: { title: "Kitchen & breakfast nook", file: "assets/pano/kitchen.jpg", thumb: "assets/pano/kitchen-thumb.jpg", yaw: -1.2,
-      hotspots: [
-        { go: "living", label: "Living room", yaw: -0.55, pitch: -0.05 },
-        { info: "2.7 m quartz island with waterfall edges", yaw: -2.3, pitch: -0.35 },
-        { info: "Built-in hob, chimney and full-height storage", yaw: 1.75, pitch: 0.05 },
-      ] },
-    bedroom: { title: "Master bedroom", file: "assets/pano/bedroom.jpg", thumb: "assets/pano/bedroom-thumb.jpg", yaw: -2.45,
-      hotspots: [
-        { go: "living", label: "Living room", yaw: -1.2, pitch: -0.05 },
-        { info: "Full-height wardrobe wall", yaw: -1.75, pitch: 0.05 },
-        { info: "Corner window with skyline view", yaw: 0.0, pitch: 0.15 },
-      ] },
-    terrace: { title: "Sky terrace (penthouse)", file: "assets/pano/terrace.jpg", thumb: "assets/pano/terrace-thumb.jpg", yaw: 0.0,
-      hotspots: [
-        { go: "living", label: "Living room", yaw: 0.6, pitch: -0.05 },
-        { info: "Private infinity pool, 6.4 m", yaw: -0.55, pitch: -0.2 },
-        { info: "Pergola lounge with fire bowl", yaw: 1.2, pitch: -0.15 },
-      ] },
+  // Sky presets for the 3D scene (u/v = where the sun sits in the sky photo).
+  skies: {
+    sunset:   { label: "Sunset",    jpg: "assets/sky/sunset.jpg",   hdr: "assets/sky/sunset.hdr",   sunU: 0.565, sunV: 0.412 },
+    day:      { label: "Day",       jpg: "assets/sky/day.jpg",      hdr: "assets/sky/day.hdr",      sunU: 0.702, sunV: 0.418 },
+    bluehour: { label: "Blue hour", jpg: "assets/sky/bluehour.jpg", hdr: "assets/sky/bluehour.hdr", sunU: 0.643, sunV: 0.455 },
   },
 
-  // Masterplan plots (Phase 3 villa plots). size in sq yd, price in ₹ Cr.
-  plots: [
-    ["P01", 300, "available"], ["P02", 300, "sold"], ["P03", 300, "sold"], ["P04", 350, "available"], ["P05", 350, "hold"], ["P06", 400, "sold"],
-    ["P07", 300, "available"], ["P08", 300, "available"], ["P09", 300, "sold"], ["P10", 350, "sold"], ["P11", 350, "available"], ["P12", 400, "available"],
-    ["P13", 250, "sold"], ["P14", 250, "available"], ["P15", 250, "hold"], ["P16", 300, "available"], ["P17", 300, "sold"], ["P18", 400, "available"],
-  ].map(([id, size, status], i) => ({ id, size, status, price: +(size * 0.0125 + (i % 6 === 5 ? 0.6 : 0)).toFixed(2), facing: i < 6 ? "Park facing" : i < 12 ? "East facing" : "Corner / road facing" })),
+  // 360° rooms: real photographed panoramas (Poly Haven, CC0). yaw/pitch in radians.
+  rooms: {
+    living:  { group: "Residence", title: "Living & dining", file: "assets/pano/living.jpg", thumb: "assets/photos/living-thumb.jpg", yaw: 4.1,
+      hotspots: [ { go: "balcony", label: "Balcony", yaw: 0.0, pitch: -0.1 }, { go: "bedroom", label: "Master bedroom", yaw: 2.55, pitch: -0.08 },
+                  { info: "Double-height windows with a garden view", yaw: 4.75, pitch: 0.1 } ] },
+    bedroom: { group: "Residence", title: "Master bedroom", file: "assets/pano/bedroom.jpg", thumb: "assets/photos/bedroom-thumb.jpg", yaw: 1.66,
+      hotspots: [ { go: "bath", label: "En-suite bath", yaw: 3.14, pitch: -0.08 }, { go: "living", label: "Living room", yaw: 4.55, pitch: -0.08 },
+                  { info: "Cove lighting and full-height drapes", yaw: 0.2, pitch: 0.25 } ] },
+    bath:    { group: "Residence", title: "En-suite bathroom", file: "assets/pano/bath.jpg", thumb: "assets/photos/bath-thumb.jpg", yaw: 3.14,
+      hotspots: [ { go: "bedroom", label: "Bedroom", yaw: 1.57, pitch: -0.08 }, { info: "Walk-in rain shower, large-format tiles", yaw: 4.2, pitch: 0.05 } ] },
+    balcony: { group: "Residence", title: "Sea-view balcony", file: "assets/pano/balcony.jpg", thumb: "assets/photos/balcony-thumb.jpg", yaw: 1.95,
+      hotspots: [ { go: "living", label: "Living room", yaw: 4.7, pitch: -0.08 }, { info: "Uninterrupted sea view", yaw: 1.7, pitch: -0.05 } ] },
+    terrace: { group: "Residence", title: "Penthouse sky terrace", file: "assets/pano/terrace.jpg", thumb: "assets/photos/terrace-thumb.jpg", yaw: 2.3,
+      hotspots: [ { go: "living", label: "Living room", yaw: 4.7, pitch: -0.08 }, { info: "Frameless glass balustrade, 270° view", yaw: 2.0, pitch: -0.12 } ] },
+    plaza:   { group: "Amenities", title: "Arrival plaza", file: "assets/pano/plaza.jpg", thumb: "assets/photos/plaza-thumb.jpg", yaw: 0.15,
+      hotspots: [ { go: "lobby", label: "Enter the lobby", yaw: 1.6, pitch: -0.05 }, { info: "Reflecting pool along the drop-off", yaw: 0.2, pitch: -0.25 } ] },
+    lobby:   { group: "Amenities", title: "Lobby at night", file: "assets/pano/lobby.jpg", thumb: "assets/photos/lobby-thumb.jpg", yaw: 0.0,
+      hotspots: [ { go: "plaza", label: "Back to the plaza", yaw: 3.1, pitch: -0.05 } ] },
+    pool:    { group: "Amenities", title: "Garden pool", file: "assets/pano/pool.jpg", thumb: "assets/photos/pool-thumb.jpg", yaw: 1.57,
+      hotspots: [ { info: "Tropical landscaped pool deck", yaw: 1.57, pitch: 0.05 } ] },
+  },
 
-  amenities: [
-    "Clubhouse with co-working lounge", "Temperature-controlled pool", "Central lawn & amphitheatre", "Kids' play court",
-    "Jogging & cycling loop", "Gym, spa & yoga deck", "EV charging at every bay", "Three-tier security",
+  gallery: [
+    { photo: "assets/photos/plaza.jpg",   title: "Arrival plaza",  text: "A reflecting pool and a glass pavilion lead you home." },
+    { photo: "assets/photos/lobby.jpg",   title: "The lobby",      text: "A triple-height glass atrium, lit like a gallery." },
+    { photo: "assets/photos/terrace.jpg", title: "Sky terrace",    text: "Frameless glass, the city below and the sea beyond." },
+    { photo: "assets/photos/living.jpg",  title: "Living spaces",  text: "Open-plan living and dining with garden light." },
+    { photo: "assets/photos/bedroom.jpg", title: "Master suite",   text: "Soft cove lighting, full-height drapes, hotel calm." },
+    { photo: "assets/photos/bath.jpg",    title: "Bathrooms",      text: "Large-format stone and a walk-in rain shower." },
+    { photo: "assets/photos/pool.jpg",    title: "Garden pool",    text: "A tropical pool deck in the middle of the city." },
+    { photo: "assets/photos/balcony.jpg", title: "Sea-view decks", text: "Every sea-facing home gets the horizon." },
   ],
 
-  // Location: x/y are positions on the 1000x620 map (project pin sits at 500,310).
   landmarks: [
-    { name: "Expressway access", time: "2 min", x: 420, y: 250 },
-    { name: "Metro station (proposed)", time: "6 min", x: 610, y: 220 },
-    { name: "International school", time: "5 min", x: 590, y: 400 },
-    { name: "Multi-speciality hospital", time: "8 min", x: 340, y: 420 },
-    { name: "Golf course", time: "10 min", x: 720, y: 470 },
-    { name: "Business district", time: "22 min", x: 820, y: 130 },
-    { name: "International airport", time: "18 min", x: 170, y: 120 },
-    { name: "Shopping & dining", time: "7 min", x: 250, y: 300 },
+    ["Coastal road access", "3 min"], ["Metro station", "6 min"], ["International school", "8 min"], ["Business district", "15 min"],
+    ["Multi-speciality hospital", "9 min"], ["Sea-link", "7 min"], ["Shopping & dining", "5 min"], ["International airport", "35 min"],
   ],
-
+  amenities: [
+    "Arrival plaza with reflecting pool", "Triple-height lobby & concierge", "Garden pool & cabanas", "Sky lounge on level 36",
+    "Gym, spa & yoga deck", "Kids' club & play lawn", "EV charging at every bay", "Three-tier security",
+  ],
   specs: [
-    ["Structure", "RCC framed, seismic zone IV compliant"],
-    ["Floors", "Engineered oak in living & bedrooms; Italian marble foyer"],
-    ["Kitchen", "Modular kitchen, quartz counters, hob & chimney"],
-    ["Windows", "Double-glazed, floor-to-ceiling, thermally broken frames"],
-    ["Bathrooms", "Wall-hung fixtures, rain showers, premium CP fittings"],
-    ["Smart home", "App-controlled lighting, AC and video door phone"],
+    ["Structure", "RCC core with post-tensioned slabs, seismic zone III"],
+    ["Façade", "Double-glazed, floor-to-ceiling curtain wall"],
+    ["Floors", "Italian marble in living; engineered oak in bedrooms"],
+    ["Kitchen", "Modular kitchen, quartz counters, built-in appliances"],
+    ["Bathrooms", "Wall-hung fixtures, rain showers, premium fittings"],
+    ["Smart home", "App-controlled lighting, AC, curtains and access"],
   ],
 };

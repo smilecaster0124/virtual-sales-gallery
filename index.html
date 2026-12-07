@@ -4,163 +4,156 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aurelia Residences · Virtual Sales Gallery</title>
-<meta name="claude:search" content="A concept website for a pre-launch luxury apartment tower, built as a virtual sales gallery. Visitors scroll to watch the tower rise floor by floor, pick a floor on a colour-coded availability chart, open any residence for price and details, explore a clickable masterplan, walk through 360° room tours and view interactive floor plans. Dark, night-sky styling with gold accents, like a real estate developer's sales microsite.">
+<meta name="claude:search" content="A cinematic concept website for a luxury seafront residential tower. Visitors descend through clouds onto the coast, watch a twisting glass tower build itself floor by floor, orbit it in 3D, click floors on the building to see live availability, and step inside real 360° photographed rooms. Dark, gold-accented developer sales microsite with a 3D sales gallery.">
 <link rel="icon" href="data:,">
-<meta name="description" content="Explore every residence before it is built: pick a floor, see live availability, step inside in 360° and view floor plans.">
-<link rel="stylesheet" href="css/lenis.css">
-<link rel="stylesheet" href="css/psv.css">
+<link rel="stylesheet" href="css/vendor.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
+<div class="loader" id="loader" aria-live="polite">
+  <div class="loader-in">
+    <div class="brand-mark big">A</div>
+    <p class="loader-name" data-bind="fullName">Aurelia Residences</p>
+    <div class="loader-track"><div class="loader-bar" id="loaderBar"></div></div>
+    <p class="loader-txt">Raising the skyline <span id="loaderPct">0%</span></p>
+  </div>
+</div>
+
 <header class="nav" id="nav">
   <a class="brand" href="#top" aria-label="Back to top"><span class="brand-mark">A</span><span class="brand-name" data-bind="name">Aurelia</span></a>
   <nav class="nav-links" aria-label="Sections">
-    <a href="#residences">Residences</a>
-    <a href="#masterplan">Masterplan</a>
-    <a href="#tour">360° Tour</a>
-    <a href="#plans">Floor plans</a>
-    <a href="#location">Location</a>
+    <a href="#residences">Residences</a><a href="#tour">360° tour</a><a href="#life">Lifestyle</a><a href="#plans">Floor plans</a><a href="#location">Location</a>
   </nav>
-  <a class="btn btn-gold btn-sm" href="#enquire">Book a site visit</a>
+  <a class="btn btn-gold btn-sm" href="#enquire">Book a private viewing</a>
 </header>
 
 <main id="top">
-
-  <!-- HERO: the tower rises floor by floor as you scroll -->
   <section class="hero" id="hero">
     <div class="hero-pin">
-      <div class="hero-sky"></div>
-      <div class="hero-stars" aria-hidden="true"></div>
-      <svg class="hero-city" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-      <svg class="hero-tower" id="heroTower" viewBox="0 0 420 900" aria-hidden="true"></svg>
-      <div class="hero-copy hero-copy-1">
-        <p class="eyebrow">Virtual sales gallery · Concept</p>
-        <h1 class="display">Your buyers can’t walk through a home<br><em>that isn’t built yet.</em></h1>
-        <p class="lede">So this website builds it for them, floor by floor.</p>
-        <div class="scroll-cue"><span></span>Scroll to build</div>
-      </div>
-      <div class="hero-copy hero-copy-2">
-        <p class="eyebrow" data-bind="location">Sector 00, Gurugram</p>
-        <h2 class="display big"><span data-bind="fullName">Aurelia Residences</span></h2>
-        <p class="lede">Pick a floor. See what’s available. Step inside in 360°.<br>One link replaces the brochure, the PDF and the sample flat.</p>
-        <div class="hero-stats" id="heroStats"></div>
-        <div class="hero-ctas">
-          <a class="btn btn-gold" href="#residences">Choose your residence</a>
-          <a class="btn btn-ghost" href="#tour">Step inside in 360°</a>
-        </div>
-      </div>
-      <div class="floor-counter" aria-hidden="true"><span id="floorCount">00</span><small>floors</small></div>
-    </div>
-  </section>
+      <canvas id="world" aria-label="3D view of the Aurelia tower"></canvas>
+      <div class="hero-shade" aria-hidden="true"></div>
 
-  <!-- STACKING PLAN / FLOOR PICKER -->
-  <section class="section dark" id="residences">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">01 · Live availability</p>
-        <h2 class="display">Pick your floor.</h2>
-        <p class="lede narrow">Every residence on every floor, colour-coded in real time. Hover a floor, then open any residence to see its price, plan and 360° tour.</p>
+      <div class="chap chap-1" data-from="0" data-to="0.12">
+        <p class="eyebrow"><span data-bind="location">Seafront, Mumbai</span> · Concept</p>
+        <h1 class="display mega">Above<br><em>everything.</em></h1>
+        <p class="lede">Scroll to descend</p>
+        <span class="scroll-cue" aria-hidden="true"></span>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter residences"></div>
-      <div class="stack-grid">
-        <div class="stack-wrap">
-          <svg id="stackSvg" class="stack-svg" role="img" aria-label="Stacking plan of the tower"></svg>
-          <div class="legend">
-            <span><i class="dot available"></i>Available</span><span><i class="dot hold"></i>On hold</span><span><i class="dot sold"></i>Sold</span>
+      <div class="chap chap-2" data-from="0.16" data-to="0.28">
+        <p class="eyebrow">The site</p>
+        <h2 class="display">Through the clouds,<br><em>onto the shore.</em></h2>
+        <p class="lede">3.1 acres where the city meets the Arabian Sea.</p>
+      </div>
+      <div class="chap chap-3" data-from="0.32" data-to="0.72">
+        <p class="eyebrow">Under construction</p>
+        <h2 class="display">Rising,<br><em>floor by floor.</em></h2>
+        <div class="level"><span id="levelCount">00</span><small>/ <span data-bind="floors">38</span> levels</small></div>
+      </div>
+      <div class="chap chap-4" data-from="0.76" data-to="0.9">
+        <p class="eyebrow">Aurelia Residences</p>
+        <h2 class="display">38 levels. <span data-units>148</span> homes.<br><em>One horizon.</em></h2>
+      </div>
+      <div class="chap chap-5" data-from="0.94" data-to="1.2">
+        <p class="eyebrow">Drag the tower · 360°</p>
+        <h2 class="display">Every home,<br><em>before it’s built.</em></h2>
+        <div class="ctas">
+          <button class="btn btn-gold btn-lg" data-explore>Let’s go deeper <span aria-hidden="true">→</span></button>
+          <a class="btn btn-ghost btn-lg" href="#tour">Step inside in 360°</a>
+        </div>
+        <p class="hint">Or pick a floor right on the building.</p>
+      </div>
+      <div class="rail" aria-hidden="true"><div class="rail-fill" id="railFill"></div></div>
+
+      <!-- explore mode UI -->
+      <div class="explore" id="explore">
+        <div class="ex-top">
+          <div class="ex-title"><span class="brand-mark">A</span><div><b>Exploring Aurelia</b><small>Click any floor on the building</small></div></div>
+          <div class="ex-sky" id="exSky" role="group" aria-label="Time of day">
+            <button data-sky="sunset" aria-pressed="true">Sunset</button><button data-sky="day" aria-pressed="false">Day</button><button data-sky="bluehour" aria-pressed="false">Blue hour</button>
           </div>
+          <button class="btn btn-ghost btn-sm" id="exExit">Exit ✕</button>
         </div>
-        <div class="floor-panel" id="floorPanel" aria-live="polite"></div>
+        <div class="ex-rail" id="exRail" aria-label="Floors"></div>
+        <aside class="ex-panel" id="exPanel"></aside>
       </div>
+      <div class="floor-tip" id="floorTip" hidden></div>
     </div>
   </section>
 
-  <!-- MASTERPLAN -->
-  <section class="section dark alt" id="masterplan">
+  <section class="section" id="residences">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">02 · Masterplan</p>
-        <h2 class="display">The whole site, <em>from above.</em></h2>
-        <p class="lede narrow">Tap a villa plot for its size, price and status, or a numbered pin to see what’s planned there.</p>
+      <div class="head reveal">
+        <p class="eyebrow">01 · Live availability</p>
+        <h2 class="display">Find your <em>residence.</em></h2>
+        <p class="lede narrow">Every home on every level, colour-coded live. Tap any square for its price, plan and a 360° walkthrough, or see it lit up on the building.</p>
       </div>
-      <div class="mp-grid">
-        <div class="mp-canvas"><svg id="mpSvg" viewBox="0 0 1000 680" role="img" aria-label="Site masterplan"></svg><div class="tip" id="mpTip" hidden></div></div>
-        <aside class="mp-side" id="mpSide"></aside>
+      <div class="filters" id="filters"></div>
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+        <aside class="board-side reveal">
+          <img src="assets/photos/terrace.jpg" alt="Sky terrace view over the city and sea">
+          <div>
+            <p class="eyebrow">Explore in 3D</p>
+            <h3>See availability on the tower itself.</h3>
+            <button class="btn btn-gold" data-explore>Open the 3D building</button>
+          </div>
+        </aside>
       </div>
+      <div class="legend"><span><i class="dot available"></i>Available</span><span><i class="dot hold"></i>On hold</span><span><i class="dot sold"></i>Sold</span></div>
     </div>
   </section>
 
-  <!-- 360 TOUR -->
-  <section class="section dark" id="tour">
+  <section class="section dark2" id="tour">
     <div class="wrap">
-      <div class="section-head row">
-        <div>
-          <p class="eyebrow">03 · Step inside</p>
-          <h2 class="display">Every residence, <em>in 360°.</em></h2>
-        </div>
-        <p class="lede narrow">Drag to look around. Tap the gold pins to walk from room to room. On mobile, turn your phone sideways or go full screen.</p>
+      <div class="head row reveal">
+        <div><p class="eyebrow">02 · Step inside</p><h2 class="display">Walk through it, <em>in 360°.</em></h2></div>
+        <p class="lede narrow">Drag to look around. Tap the gold pins to move from room to room.</p>
       </div>
-      <div class="tour-tabs" id="tourTabs" role="tablist" aria-label="Rooms"></div>
-      <div class="tour-frame">
-        <div id="viewer" class="viewer"></div>
-        <div class="tour-chip" id="tourChip"></div>
-      </div>
-      <p class="fineprint">Concept renders created for this demo. In a live project these are replaced by the architect’s 360° renders or drone panoramas.</p>
+      <div class="tour-tabs" id="tourTabs"></div>
+      <div class="tour-frame"><div id="viewer" class="viewer"></div><div class="tour-chip" id="tourChip"></div></div>
+      <p class="fine">Demo uses real 360° photography (Poly Haven, CC0). For a live project these are swapped for the developer’s own 360° renders or sample-flat captures.</p>
     </div>
   </section>
 
-  <!-- FLOOR PLANS -->
+  <section class="section life" id="life">
+    <div class="wrap head row reveal">
+      <div><p class="eyebrow">03 · Lifestyle</p><h2 class="display">Life at <em>Aurelia.</em></h2></div>
+      <div class="g-nav"><button id="gPrev" aria-label="Previous">←</button><button id="gNext" aria-label="Next">→</button></div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
   <section class="section paper" id="plans">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">04 · Floor plans</p>
-        <h2 class="display">Room by room, <em>to the inch.</em></h2>
-      </div>
-      <div class="plan-tabs" id="planTabs" role="tablist" aria-label="Residence types"></div>
-      <div class="plan-grid">
-        <div class="plan-canvas"><svg id="planSvg" role="img" aria-label="Floor plan"></svg></div>
-        <aside class="plan-side" id="planSide"></aside>
-      </div>
+      <div class="head reveal"><p class="eyebrow">04 · Floor plans</p><h2 class="display">Room by room, <em>to the inch.</em></h2></div>
+      <div class="plan-tabs" id="planTabs"></div>
+      <div class="plan-grid"><div class="plan-canvas"><svg id="planSvg" role="img" aria-label="Floor plan"></svg></div><aside class="plan-side" id="planSide"></aside></div>
     </div>
   </section>
 
-  <!-- LOCATION -->
-  <section class="section dark" id="location">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">05 · Location</p>
-        <h2 class="display">Everything, <em>minutes away.</em></h2>
-      </div>
-      <div class="loc-grid">
-        <div class="loc-map"><svg id="locSvg" viewBox="0 0 1000 620" role="img" aria-label="Location map"></svg></div>
-        <ol class="loc-list" id="locList"></ol>
-      </div>
+  <section class="section location" id="location">
+    <div class="loc-bg" aria-hidden="true"><img src="assets/photos/balcony.jpg" alt=""></div>
+    <div class="wrap loc-in">
+      <div class="reveal"><p class="eyebrow">05 · Location</p><h2 class="display">The sea in front.<br><em>The city behind.</em></h2></div>
+      <ol class="loc-list" id="locList"></ol>
     </div>
   </section>
 
-  <!-- SPECS & AMENITIES -->
   <section class="section paper" id="specs">
     <div class="wrap two-col">
-      <div>
-        <p class="eyebrow">06 · Specifications</p>
-        <h2 class="display">Built to <em>last.</em></h2>
-        <dl class="spec-list" id="specList"></dl>
-      </div>
-      <div>
-        <p class="eyebrow">Amenities</p>
-        <h2 class="display">Life, <em>beyond the door.</em></h2>
-        <ul class="amen-list" id="amenList"></ul>
-      </div>
+      <div><p class="eyebrow">06 · Specifications</p><h2 class="display">Built to <em>last.</em></h2><dl class="spec-list" id="specList"></dl></div>
+      <div><p class="eyebrow">Amenities</p><h2 class="display">Beyond <em>the door.</em></h2><ul class="amen-list" id="amenList"></ul></div>
     </div>
   </section>
 
-  <!-- ENQUIRY -->
-  <section class="section dark enquire" id="enquire">
+  <section class="section enquire" id="enquire">
+    <div class="enq-bg" aria-hidden="true"><img src="assets/photos/lobby.jpg" alt=""></div>
     <div class="wrap two-col">
-      <div>
-        <p class="eyebrow">07 · Visit</p>
-        <h2 class="display">See it, <em>then see it built.</em></h2>
-        <p class="lede">Book a private walkthrough of the experience centre, or ask for the price sheet of the residence you liked.</p>
+      <div class="reveal">
+        <p class="eyebrow">07 · Private viewing</p>
+        <h2 class="display">See it. <em>Then see it built.</em></h2>
+        <p class="lede">Book a private walkthrough at the experience centre, or ask for the price sheet of the residence you liked.</p>
         <a class="btn btn-ghost" id="waBtn" target="_blank" rel="noopener">Chat on WhatsApp</a>
       </div>
       <form class="form" id="enquiryForm" novalidate>
@@ -168,37 +161,23 @@
         <label>Mobile number<input name="phone" required inputmode="tel" autocomplete="tel"></label>
         <label>Email<input name="email" type="email" autocomplete="email"></label>
         <label>Interested in<select name="interest" id="interestSel"></select></label>
-        <label>Preferred visit date<input name="date" type="date"></label>
         <button class="btn btn-gold" type="submit">Request a callback</button>
-        <p class="form-note">Demo form: in a live project, leads go straight to your CRM and WhatsApp.</p>
+        <p class="fine">Demo form: in a live project, leads go straight to your CRM and WhatsApp.</p>
         <div class="form-done" id="formDone" hidden></div>
       </form>
     </div>
   </section>
 </main>
 
-<footer class="footer">
-  <div class="wrap foot-row">
-    <div><strong data-bind="fullName">Aurelia Residences</strong> · <span data-bind="rera"></span></div>
-    <div class="fineprint">Concept demo. Project, renders, prices and availability are illustrative and do not represent a real development.</div>
-  </div>
-</footer>
+<footer class="footer"><div class="wrap foot-row"><div><strong data-bind="fullName">Aurelia Residences</strong> · <span data-bind="rera"></span></div><div class="fine">Concept demo. Project, prices and availability are illustrative. 360° photography and textures: Poly Haven (CC0).</div></div></footer>
 
-<!-- Residence detail drawer -->
 <div class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-scrim" data-close></div>
-  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-    <button class="drawer-x" data-close aria-label="Close">×</button>
-    <div id="drawerBody"></div>
-  </aside>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><button class="drawer-x" data-close aria-label="Close">×</button><div id="drawerBody"></div></aside>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="data/project.js"></script>
-<script src="js/vendor/gsap.min.js"></script>
-<script src="js/vendor/ScrollTrigger.min.js"></script>
-<script src="js/vendor/lenis.min.js"></script>
-<script src="js/vendor/psv.bundle.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

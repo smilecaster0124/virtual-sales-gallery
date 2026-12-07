@@ -1,44 +1,29 @@
-# Virtual Sales Gallery: pre-launch real estate website (concept)
+# Virtual Sales Gallery v2: cinematic 3D pre-launch website (concept)
 
-One link that lets a buyer explore a project before it is built:
+One link that sells a tower before it is built:
 
-1. **Scroll-built hero.** The tower rises floor by floor as you scroll.
-2. **Pick your floor.** A stacking plan shows live availability for every residence. Each one opens a detail drawer with a shareable link (`#residence-19-03`).
-3. **Masterplan.** An aerial site plan with clickable villa plots (available, hold, sold) and amenity pins.
-4. **360° tour.** Walk room to room using gold hotspots, with info pins and full screen.
-5. **Floor plans.** Interactive plans for each type, with room sizes in feet and inches.
-6. **Location map, specifications, amenities and an enquiry form.**
+1. **Through the clouds:** the camera starts above real photographed sunset clouds and descends onto the coast.
+2. **The build:** a twisting 38-storey glass tower rises floor by floor as you scroll, with a tower crane and core.
+3. **360° orbit:** drag the finished tower around against a real sky (Sunset, Day and Blue hour).
+4. **"Let's go deeper":** floors light up on the building by availability. Click a floor to see its homes, open a home, and step inside.
+5. **Real 360° rooms:** photographed panoramas (living, bedroom, bath, balcony, penthouse terrace, plaza, lobby, pool).
+6. Live availability board, lifestyle gallery, floor plans, location, specs and an enquiry form.
 
-It is a static site with no build step and no server, so it can be hosted free on Cloudflare Pages, GitHub Pages or Netlify.
+## Rebrand for a developer
+- Edit **`data/project.js`** for the name, prices, availability, rooms, gallery and landmarks.
+- Replace photos in `assets/pano/` (2:1 360° images) and `assets/photos/` with the developer's renders, keeping the same file names.
+- The 3D tower is generated in `src/world.js`. A developer's own GLB model can replace it.
 
-## Rebrand it for a developer
-Edit **`data/project.js`**. Everything on the site reads from that file: project name, floors, unit types, prices, availability overrides, plots, 360° rooms and hotspots, landmarks and specs.
-
-To use real renders, replace the files in `assets/pano/` with 2:1 equirectangular images (4096×2048 recommended) and keep the same file names, or add new rooms in `data/project.js`.
-
-## Folder map
+## Build
 ```
-index.html          page structure
-css/style.css       design
-js/app.js           all interactions (stacking plan, masterplan, tour, plans, map, form)
-js/vendor/          GSAP + ScrollTrigger, Lenis, Photo Sphere Viewer (bundled with three.js)
-data/project.js     ← the only file you need to edit per client
-assets/pano/        360° panoramas + thumbnails
-assets/fonts/       Cormorant Garamond + Manrope (self-hosted)
-tools/pano/         the three.js scene generator used to render the demo panoramas
+npm install
+npm run build   # bundles src/ → js/app.js
 ```
+It is a static site, so it can be hosted free on Cloudflare Pages: connect the repo, leave the build command empty and set the output to `/`. `js/app.js` is committed.
 
-## Host it free on Cloudflare Pages
-1. Go to Cloudflare → Workers & Pages → Create → Pages → Connect to Git.
-2. Pick this repo. Leave the build command **empty** and set the output directory to `/`.
-3. Deploy. Every push to `main` goes live automatically. Add a custom domain under *Custom domains*.
+## Credits
+- three.js, GSAP + ScrollTrigger, Lenis, Photo Sphere Viewer (open source)
+- 360° photography, sky HDRIs and ground textures: [Poly Haven](https://polyhaven.com) (CC0)
+- Fonts: Cormorant Garamond, Manrope (SIL OFL)
 
-## Open-source parts
-- [Photo Sphere Viewer](https://github.com/mistic100/Photo-Sphere-Viewer) (MIT): 360° viewer + markers
-- [three.js](https://github.com/mrdoob/three.js) (MIT): 3D engine
-- [GSAP + ScrollTrigger](https://github.com/greensock/GSAP): scroll animation (free standard licence)
-- [Lenis](https://github.com/darkroomengineering/lenis) (MIT): smooth scrolling
-- Cormorant Garamond and Manrope fonts (SIL Open Font License)
-
-## Disclaimer
-This is a concept demo. The project, renders, prices and availability are illustrative.
+Concept demo: the project, prices and availability are illustrative.
