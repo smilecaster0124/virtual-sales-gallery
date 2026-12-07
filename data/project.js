@@ -38,7 +38,7 @@ window.PROJECT = {
   skies: {
     sunset:   { label: "Sunset",    jpg: "assets/sky/sunset.jpg",   hdr: "assets/sky/sunset.hdr",   sunU: 0.565, sunV: 0.412 },
     day:      { label: "Day",       jpg: "assets/sky/day.jpg",      hdr: "assets/sky/day.hdr",      sunU: 0.702, sunV: 0.418 },
-    bluehour: { label: "Blue hour", jpg: "assets/sky/bluehour.jpg", hdr: "assets/sky/bluehour.hdr", sunU: 0.643, sunV: 0.455 },
+    bluehour: { label: "Blue hour", jpg: "assets/sky/bluehour.jpg", sunU: 0.643, sunV: 0.455 },
   },
 
   // 360° rooms: real photographed panoramas (Poly Haven, CC0). yaw/pitch in radians.

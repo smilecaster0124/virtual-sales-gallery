@@ -1,7 +1,6 @@
 // 3D world: real photographed sky, city, twisting glass tower that builds itself, clouds, explore mode.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -70,7 +69,7 @@ export function createWorld({ canvas, P, isMobile, onLoad, onHover, onPick }) {
 
   const manager = new THREE.LoadingManager();
   manager.onProgress = (_u, l, t) => onLoad && onLoad(l / t, false);
-  const texLoader = new THREE.TextureLoader(manager), hdrLoader = new HDRLoader(manager);
+  const texLoader = new THREE.TextureLoader(manager);
   const texture = (url, rep = 1, srgb = true) => { const t = texLoader.load(url); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; return t; };
 
   // ---------- lights ----------
@@ -240,8 +239,8 @@ export function createWorld({ canvas, P, isMobile, onLoad, onHover, onPick }) {
   // ---------- sky presets ----------
   const skyCache = {};
   const PRESETS = {
-    sunset:   { exposure: 0.92, bg: 1.0, env: 0.8, sun: [0xffb47a, 2.4], hemi: 0.22, fog: [0xa99189, 0.00036], win: 0.9,  city: 0.3, halo: 2.2, cloud: 0xffd6c2, bloom: 0.32, rot: -0.15 },
-    day:      { exposure: 0.9,  bg: 1.0, env: 0.9, sun: [0xfff1dc, 2.8], hemi: 0.3,  fog: [0xaebfcd, 0.00034], win: 0.0,  city: 0.0,  halo: 0.4, cloud: 0xffffff, bloom: 0.12, rot: 0.9 },
+    sunset:   { exposure: 0.92, bg: 1.0, env: 1.1, sun: [0xffb47a, 2.4], hemi: 0.22, fog: [0xa99189, 0.00036], win: 0.9,  city: 0.3, halo: 2.2, cloud: 0xffd6c2, bloom: 0.32, rot: -0.15 },
+    day:      { exposure: 0.9,  bg: 1.0, env: 1.1, sun: [0xfff1dc, 2.8], hemi: 0.3,  fog: [0xaebfcd, 0.00034], win: 0.0,  city: 0.0,  halo: 0.4, cloud: 0xffffff, bloom: 0.12, rot: 0.9 },
     bluehour: { exposure: 0.5,  bg: 0.32, env: 0.45, sun: [0x9fb2ff, 0.4], hemi: 0.18, fog: [0x1d2338, 0.0006], win: 3.4, city: 2.0,  halo: 6.0, cloud: 0x5d6488, bloom: 0.8, rot: -0.15 },
   };
   let current = null;
@@ -249,9 +248,7 @@ export function createWorld({ canvas, P, isMobile, onLoad, onHover, onPick }) {
     if (skyCache[key]) return skyCache[key];
     const s = P.skies[key];
     skyCache[key] = new Promise((res) => {
-      let bg, env, n = 0; const done = () => { if (++n === 2) res({ bg, env }); };
-      bg = texLoader.load(s.jpg, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; done(); });
-      hdrLoader.load(s.hdr, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; env = pmrem.fromEquirectangular(t).texture; t.dispose(); done(); });
+      texLoader.load(s.jpg, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; res({ bg: t, env: pmrem.fromEquirectangular(t).texture }); });
     });
     return skyCache[key];
   }
