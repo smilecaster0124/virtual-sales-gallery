@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aurelia Residences · The Film</title>
-<meta name="claude:search" content="A cinematic, film-driven concept website for a luxury seafront residential tower. Scrolling plays a photoreal rendered film: the camera descends through clouds and the tower builds itself floor by floor. Visitors then drag the tower through a 360° rendered orbit, pick floors directly on the building to see live availability, and step inside real 360° rooms. Light, editorial, gallery-style developer microsite.">
+<meta name="claude:search" content="A cinematic, film-driven concept website for a luxury seafront residential tower. Scrolling plays a photoreal rendered film: the camera descends through clouds and the tower builds itself floor by floor. Visitors drag the tower through a 360° rendered orbit, then go deeper: pick a level, see it cut open and furnished, choose a residence and step inside real 360° rooms, all in one view. Light, editorial, gallery-style developer microsite.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/vendor.css">
 <link rel="stylesheet" href="css/style.css">
@@ -21,7 +21,7 @@
 
 <header class="nav" id="nav">
   <a class="logo" href="#top">AURELIA</a>
-  <nav class="links"><a href="#orbit">The tower</a><a href="#homes">Residences</a><a href="#inside">Inside</a><a href="#plans">Plans</a><a href="#visit">Visit</a></nav>
+  <nav class="links"><a href="#orbit">The tower</a><a href="#homes">Residences</a><a href="#plans">Plans</a><a href="#visit">Visit</a></nav>
   <a class="nav-cta" href="#visit">Enquire</a>
 </header>
 
@@ -47,29 +47,33 @@
       </div>
       <div class="beat beat-d" data-in="0.9" data-out="1.2">
         <h2 class="huge">Every home,<br><em>before it exists.</em></h2>
-        <div class="ctas"><a class="btn btn-light" href="#orbit">Let’s go deeper</a><a class="btn btn-line" href="#inside">Step inside</a></div>
+        <div class="ctas"><button class="btn btn-light" data-deeper>Let’s go deeper</button></div>
       </div>
       <div class="timeline" aria-hidden="true"><i id="tl"></i><span>Descent</span><span>Construction</span><span>Arrival</span></div>
     </div>
   </section>
 
-  <!-- 2. 360° ORBIT with floors you can click on the building -->
+  <!-- 2. THE TOWER: 360° orbit → floor cutaway → residence → inside, all in one place -->
   <section class="orbit" id="orbit">
     <div class="orbit-stage" id="stage">
       <canvas id="orbitCanvas"></canvas>
       <svg id="floorSvg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-      <div class="o-head">
+      <div class="cut" id="cut" aria-hidden="true"><img id="cutImg" alt=""><svg id="cutSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg><div id="cutTags"></div></div>
+      <div class="inside-layer" id="insideLayer" hidden><div id="viewer"></div><div class="rooms" id="rooms"></div><div class="i-chip" id="iChip"></div></div>
+      <div class="o-head" id="oHead">
         <p class="kicker">360° · The tower</p>
-        <h2 class="big">Drag to walk around it.<br><em>Tap a floor to look inside.</em></h2>
+        <h2 class="big">Walk all the way around it.</h2>
+        <button class="btn btn-light" data-deeper>Let’s go deeper</button>
       </div>
+      <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
       <div class="o-controls">
-        <button class="pill-btn" id="availBtn" aria-pressed="false">Show availability</button>
         <div class="dial" aria-hidden="true"><i id="dialNeedle"></i></div>
-        <span class="o-hint" id="oHint">← drag →</span>
+        <span class="o-hint" id="oHint">← drag to turn →</span>
       </div>
       <div class="o-legend" id="oLegend"><span><i class="sw available"></i>Available</span><span><i class="sw hold"></i>On hold</span><span><i class="sw sold"></i>Sold out</span></div>
+      <ol class="rail" id="rail" data-lenis-prevent aria-label="Levels"></ol>
       <div class="ftip" id="ftip" hidden></div>
-      <aside class="o-panel" id="oPanel" hidden></aside>
+      <aside class="o-panel" id="oPanel" data-lenis-prevent hidden></aside>
     </div>
   </section>
 
@@ -77,9 +81,9 @@
   <section class="stills" id="stills">
     <div class="wrap s-intro reveal">
       <p class="kicker dark">The architecture</p>
-      <h2 class="big dark">Glass, stone and <em>forty white fins</em> catching the last light over the sea.</h2>
+      <h2 class="big dark">Glass, stone and <em>forty white fins</em> catching the light over the sea.</h2>
     </div>
-    <figure class="s-full"><img data-still="hero" alt="Aurelia tower at sunset, seen from the city side with the sea behind"><figcaption>01 — Sunset from the city</figcaption></figure>
+    <figure class="s-full"><img data-still="hero" alt="Aurelia tower seen from the city side with the sea behind"><figcaption>01 — From the city</figcaption></figure>
     <div class="wrap s-pair">
       <figure class="reveal"><img data-still="aerial" alt="Aerial view of the Aurelia site and its circular park"><figcaption>02 — The 3.1-acre site, from above</figcaption></figure>
       <figure class="reveal"><img data-still="crown" alt="The crown of the tower with its tall white fins"><figcaption>03 — The crown</figcaption></figure>
@@ -97,12 +101,6 @@
       <div class="h-table" id="homesTable" role="table" aria-label="Residences"></div>
       <button class="btn btn-dark more" id="moreBtn">Show more residences</button>
     </div>
-  </section>
-
-  <!-- 5. INSIDE: real 360° rooms -->
-  <section class="inside" id="inside">
-    <div class="wrap i-head reveal"><div><p class="kicker">Step inside</p><h2 class="big">Rooms you can <em>stand in.</em></h2></div><div class="rooms" id="rooms"></div></div>
-    <div class="i-frame"><div id="viewer"></div><div class="i-chip" id="iChip"></div></div>
   </section>
 
   <!-- 6. LIFE -->
@@ -143,7 +141,6 @@
 
 <footer class="foot"><div class="wrap"><span>Aurelia Residences · Concept</span><span>Film rendered in Blender. 360° photography and textures: Poly Haven (CC0). Prices and availability are illustrative.</span></div></footer>
 
-<div class="drawer" id="drawer" aria-hidden="true"><div class="d-scrim" data-close></div><aside class="d-panel" role="dialog" aria-modal="true" aria-labelledby="dTitle"><button class="d-x" data-close aria-label="Close">×</button><div id="dBody"></div></aside></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="data/project.js"></script>

@@ -36,7 +36,12 @@ const floorStatus = (f) => { const fu = floorUnits(f); return fu.some((u) => u.s
 // ---------------------------------------------------------------- smooth scroll
 let lenis = null;
 if (!reduced) { lenis = new Lenis({ lerp: 0.08 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
-const goTo = (t) => { const el = typeof t === 'string' ? $(t) : t; if (!el) return; if (lenis) lenis.scrollTo(el, { duration: 1.8 }); else el.scrollIntoView({ behavior: 'smooth' }); };
+const goTo = (t) => {
+  const el = typeof t === 'string' ? $(t) : t; if (!el) return;
+  const y = () => el.getBoundingClientRect().top + scrollY;
+  if (lenis) { lenis.resize(); lenis.scrollTo(y(), { duration: 1.4, force: true }); } else el.scrollIntoView({ behavior: 'smooth' });
+  clearTimeout(goTo.t); goTo.t = setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top) > 3) { if (lenis) lenis.scrollTo(y(), { immediate: true, force: true }); else scrollTo(0, y()); } }, 1600);
+};
 $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const el = a.getAttribute('href').length > 1 && $(a.getAttribute('href')); if (el) { e.preventDefault(); goTo(el); } }));
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
 
@@ -79,13 +84,21 @@ ScrollTrigger.create({
   },
 });
 gsap.ticker.add(() => { filmCur += (filmTarget - filmCur) * (reduced ? 1 : 0.18); if (Math.abs(filmTarget - filmCur) < 0.01) filmCur = filmTarget; drawFilm(false); });
-addEventListener('resize', () => { drawFilm(true); drawOrbit(true); });
+addEventListener('resize', () => { drawFilm(true); if (typeof drawOrbit === 'function') drawOrbit(true); });
 
-// ---------------------------------------------------------------- 2. orbit
-const stage = $('#stage'), oc = $('#orbitCanvas'), svg = $('#floorSvg'), ftip = $('#ftip'), panel = $('#oPanel');
-let polys = {}; let angle = 0, vel = 0, dragging = false, lastX = 0, idleT = 0, hover = 0, selected = 0, showAvail = false, orbitDrawn = -1;
-fetch('assets/frames/orbit_polys.json').then((r) => r.json()).then((j) => { polys = j; }).catch(() => {});
+// ---------------------------------------------------------------- 2. the tower: orbit → level → residence → inside (one place)
+const orbitSec = $('#orbit'), stage = $('#stage'), oc = $('#orbitCanvas'), svg = $('#floorSvg'), ftip = $('#ftip'), panel = $('#oPanel');
+const cutImg = $('#cutImg'), cutSvg = $('#cutSvg'), cutTags = $('#cutTags'), rail = $('#rail'), crumbs = $('#crumbs'), insideLayer = $('#insideLayer');
+let polys = {}, cutData = {}; let angle = 0, vel = 0, dragging = false, lastX = 0, idleT = 0, hover = 0, orbitDrawn = -1;
+let mode = 'orbit', level = 0, unitSel = null, unitHover = null;
+const finder = { type: 'all', avail: true };
+fetch('assets/frames/orbit_polys.json').then((r) => r.json()).then((j) => { polys = j; drawFloors(); }).catch(() => {});
+fetch('assets/frames/cut_polys.json').then((r) => r.json()).then((j) => { cutData = j; if (mode === 'floor' || mode === 'unit') drawCut(); }).catch(() => {});
+const CUT_KEYS = [8, 22, 34];
+const cutKey = (L) => (P.penthouseFloors.includes(L) ? 40 : CUT_KEYS.reduce((a, b) => (Math.abs(b - L) < Math.abs(a - L) ? b : a)));
 const frameIdx = () => ((Math.round(angle) % F.orbit) + F.orbit) % F.orbit;
+const canTurn = () => mode === 'orbit' || mode === 'tower';
+
 function drawOrbit(force) {
   const i = frameIdx(); if (!force && i === orbitDrawn) return;
   const im = imgs[orbitUrls[i]]; if (!im) return;
@@ -93,61 +106,156 @@ function drawOrbit(force) {
   $('#dialNeedle').style.transform = `rotate(${(i / F.orbit) * 360}deg)`;
 }
 function drawFloors() {
-  const fp = polys[frameIdx()] || {}; let html = '';
-  const W = F.width, H = F.height;
+  const fp = polys[frameIdx()] || {}; let html = ''; const W = F.width, H = F.height, deep = mode === 'tower';
   for (let f = 1; f <= P.floors; f++) {
-    const pts = fp[f]; if (!pts) continue;
-    const on = f === hover || f === selected, st = floorStatus(f);
-    if (!on && !showAvail) continue;
-    const col = showAvail || on ? COL[st] : '#fff';
-    const op = on ? 0.55 : st === 'sold' ? 0.12 : 0.3;
-    html += `<polygon points="${pts.map(([x, y]) => `${(x * W).toFixed(1)},${(y * H).toFixed(1)}`).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${on ? '#fff' : col}" stroke-opacity="${on ? 0.95 : 0.5}" stroke-width="${on ? 1.5 : 0.6}"/>`;
+    const pts = fp[f]; if (!pts) continue; const on = f === hover, st = floorStatus(f);
+    if (!on && !deep) continue;
+    const col = deep || on ? COL[st] : '#fff', op = on ? 0.6 : st === 'sold' ? 0.1 : 0.26;
+    html += `<polygon points="${pts.map(([x, y]) => `${(x * W).toFixed(1)},${(y * H).toFixed(1)}`).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${on ? '#fff' : col}" stroke-opacity="${on ? 0.95 : 0.45}" stroke-width="${on ? 1.6 : 0.6}"/>`;
   }
   svg.innerHTML = html;
 }
-function toImage(ex, ey) { // client coords -> normalised image coords under object-fit: cover
-  const r = stage.getBoundingClientRect(), ir = F.width / F.height, cr2 = r.width / r.height;
-  let w, h; if (cr2 > ir) { w = r.width; h = w / ir; } else { h = r.height; w = h * ir; }
-  return [(ex - r.left - (r.width - w) / 2) / w, (ey - r.top - (r.height - h) / 2) / h];
-}
+// cover mapping between client coords and normalised image coords
+function coverBox(iw, ih) { const r = stage.getBoundingClientRect(), ir = iw / ih; let w, h; if (r.width / r.height > ir) { w = r.width; h = w / ir; } else { h = r.height; w = h * ir; } return { r, w, h, ox: (r.width - w) / 2, oy: (r.height - h) / 2 }; }
+function toImage(ex, ey) { const b = coverBox(F.width, F.height); return [(ex - b.r.left - b.ox) / b.w, (ey - b.r.top - b.oy) / b.h]; }
 function inPoly(x, y, pts) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; }
 function floorAt(ex, ey) {
   const [x, y] = toImage(ex, ey), fp = polys[frameIdx()] || {}; let best = 0, bestD = 1e9;
   for (const k in fp) if (inPoly(x, y, fp[k])) { const ys = fp[k].map((p) => p[1]); const d = Math.abs(y - (Math.min(...ys) + Math.max(...ys)) / 2); if (d < bestD) { bestD = d; best = +k; } }
   return best;
 }
-stage.addEventListener('pointerdown', (e) => { if (e.target.closest('.o-panel, .o-controls')) return; dragging = true; lastX = e.clientX; stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId); stage._down = [e.clientX, e.clientY]; vel = 0; });
+const isUi = (t) => t.closest('.o-panel, .o-controls, .rail, .crumbs, .o-head .btn, .cut, .inside-layer');
+stage.addEventListener('pointerdown', (e) => { if (!canTurn() || isUi(e.target)) return; dragging = true; lastX = e.clientX; stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId); stage._down = [e.clientX, e.clientY]; vel = 0; });
 stage.addEventListener('pointermove', (e) => {
   if (dragging) { const dx = e.clientX - lastX; lastX = e.clientX; angle -= dx * 0.07; vel = -dx * 0.07; idleT = performance.now(); ftip.hidden = true; return; }
-  if (e.target.closest('.o-panel, .o-controls')) { ftip.hidden = true; return; }
+  if (!canTurn() || isUi(e.target)) { if (hover) { hover = 0; drawFloors(); } ftip.hidden = true; return; }
   const f = floorAt(e.clientX, e.clientY);
   if (f !== hover) { hover = f; drawFloors(); }
-  if (f) { const fu = floorUnits(f), a = fu.filter((u) => u.status === 'available').length; ftip.innerHTML = `<b>Level ${pad(f, 2)}</b>${a} of ${fu.length} available · tap to open`; const r = stage.getBoundingClientRect(); ftip.style.left = e.clientX - r.left + 'px'; ftip.style.top = e.clientY - r.top + 'px'; ftip.hidden = false; }
+  if (f) { const fu = floorUnits(f), a = fu.filter((u) => u.status === 'available').length; ftip.innerHTML = `<b>Level ${pad(f, 2)}</b>${a} of ${fu.length} available · click to go in`; const r = stage.getBoundingClientRect(); ftip.style.left = e.clientX - r.left + 'px'; ftip.style.top = e.clientY - r.top + 'px'; ftip.hidden = false; }
   else ftip.hidden = true;
 });
 stage.addEventListener('pointerup', (e) => {
   if (!dragging) return; dragging = false; stage.classList.remove('dragging');
-  const d = stage._down; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 6) { const f = floorAt(e.clientX, e.clientY); if (f) openFloor(f); }
+  const d = stage._down; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 6) { const f = floorAt(e.clientX, e.clientY); if (f) { if (mode === 'orbit') enterDeep(false); openFloor(f); } }
 });
 stage.addEventListener('pointerleave', () => { if (hover) { hover = 0; drawFloors(); } ftip.hidden = true; });
 gsap.ticker.add(() => {
-  if (!dragging) {
-    angle += vel; vel *= 0.92; if (Math.abs(vel) < 0.002) vel = 0;
-    if (!vel && !selected && performance.now() - idleT > 3500 && !reduced) angle += 0.045;
-  }
-  drawOrbit(false);
+  if (!dragging) { angle += vel; vel *= 0.92; if (Math.abs(vel) < 0.002) vel = 0; if (!vel && canTurn() && !hover && performance.now() - idleT > 3500 && !reduced) angle += 0.04; }
+  if (canTurn()) drawOrbit(false);
 });
-$('#availBtn').addEventListener('click', (e) => { showAvail = !showAvail; e.currentTarget.setAttribute('aria-pressed', showAvail); $('#orbit').classList.toggle('avail', showAvail); drawFloors(); });
 
-function openFloor(f) {
-  selected = f; drawFloors(); idleT = performance.now();
-  const fu = floorUnits(f), a = fu.filter((u) => u.status === 'available').length;
-  panel.innerHTML = `<button class="x" data-x aria-label="Close">×</button><p class="kicker dark">${P.penthouseFloors.includes(f) ? 'Penthouse level' : 'Residential level'}</p>
-    <h3>Level ${pad(f, 2)}</h3><p class="sub">${a} of ${fu.length} residences available</p>
-    <ul class="u-list">${fu.map((u) => `<li><button data-unit="${u.id}" class="${u.status === 'sold' ? 'u-sold' : ''}"><span class="no">${u.no}</span><span class="m"><b>${esc(u.t.name)}</b><small>${sqft(u.t.carpet)} · ${esc(u.view)}</small></span><span class="r"><b>${u.status === 'sold' ? '—' : cr(u.price)}</b><span class="st ${u.status}">${ST[u.status]}</span></span></button></li>`).join('')}</ul>`;
-  panel.hidden = false;
+// ---- state
+function setMode(m) {
+  mode = m; ['deep', 'floor', 'unit', 'inside'].forEach((c) => orbitSec.classList.remove(c));
+  if (m !== 'orbit') orbitSec.classList.add('deep');
+  if (m === 'floor' || m === 'unit') orbitSec.classList.add('floor');
+  if (m === 'unit') orbitSec.classList.add('unit');
+  if (m === 'inside') orbitSec.classList.add('inside', 'floor');
+  insideLayer.hidden = m !== 'inside'; ftip.hidden = true; hover = 0;
+  const lock = m === 'floor' || m === 'unit' || m === 'inside';
+  if (lock) { const y = orbitSec.getBoundingClientRect().top + scrollY; if (Math.abs(orbitSec.getBoundingClientRect().top) > 2) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); } if (lenis) lenis.stop(); document.documentElement.style.overflow = 'hidden'; }
+  else { if (lenis) lenis.start(); document.documentElement.style.overflow = ''; }
+  panel.hidden = m === 'orbit' || m === 'inside';
+  renderCrumbs(); renderRail(); drawFloors();
+  if (m === 'orbit' || m === 'tower') history.replaceState(null, '', location.pathname + location.search);
 }
-panel.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) { panel.hidden = true; selected = 0; drawFloors(); return; } const b = e.target.closest('[data-unit]'); if (b) openResidence(b.dataset.unit); });
+function enterDeep(scroll = true) { if (scroll) goTo('#orbit'); level = 0; unitSel = null; setMode('tower'); renderFinder(); }
+$$('[data-deeper]').forEach((b) => b.addEventListener('click', () => enterDeep(true)));
+
+function renderCrumbs() {
+  const items = [['orbit', '360°'], ['tower', 'Tower']];
+  if (level) items.push(['floor', `Level ${level}`]);
+  if (unitSel && (mode === 'unit' || mode === 'inside')) items.push(['unit', `Residence ${unitSel.id}`]);
+  if (mode === 'inside') items.push(['inside', 'Inside']);
+  crumbs.innerHTML = items.map(([k, l], i) => `${i ? '<i>›</i>' : ''}<button data-crumb="${k}" aria-current="${k === mode}">${esc(l)}</button>`).join('');
+}
+crumbs.addEventListener('click', (e) => { const b = e.target.closest('[data-crumb]'); if (!b) return; stepTo(b.dataset.crumb); });
+function stepTo(k) {
+  if (k === 'orbit') { level = 0; unitSel = null; setMode('orbit'); }
+  else if (k === 'tower') enterDeep(false);
+  else if (k === 'floor') openFloor(level);
+  else if (k === 'unit' && unitSel) openUnit(unitSel.id);
+}
+function back() { if (mode === 'inside') stepTo('unit'); else if (mode === 'unit') stepTo('floor'); else if (mode === 'floor') stepTo('tower'); else if (mode === 'tower') stepTo('orbit'); }
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode !== 'orbit') back(); });
+
+function renderRail() {
+  let h = `<li><button class="home" data-level="0" aria-current="${!level}" title="Whole building" aria-label="Whole building">⌂</button></li>`;
+  for (let f = P.floors; f >= 1; f--) h += `<li><button data-level="${f}" aria-current="${f === level}" style="--c:${COL[floorStatus(f)]}" aria-label="Level ${f}">${f}</button></li>`;
+  rail.innerHTML = h;
+  const cur = rail.querySelector('[aria-current="true"]'); if (cur && level) rail.scrollTop = cur.parentElement.offsetTop - rail.clientHeight / 2;
+}
+rail.addEventListener('click', (e) => { const b = e.target.closest('[data-level]'); if (!b) return; const L = +b.dataset.level; L ? openFloor(L) : enterDeep(false); });
+rail.addEventListener('mouseover', (e) => { const b = e.target.closest('[data-level]'); if (b && mode === 'tower') { hover = +b.dataset.level; drawFloors(); } });
+rail.addEventListener('mouseleave', () => { if (mode === 'tower') { hover = 0; drawFloors(); } });
+
+// ---- panels
+const unitRow = (u, showLevel) => `<li><button data-unit="${u.id}" class="${u.status === 'sold' ? 'u-sold' : ''}"><span class="no">${showLevel ? u.floor : u.no}</span><span class="m"><b>${showLevel ? `${u.id} · ` : ''}${esc(u.t.name)}</b><small>${sqft(u.t.carpet)} · ${esc(u.view)}</small></span><span class="r"><b>${u.status === 'sold' ? '—' : cr(u.price)}</b><span class="st ${u.status}">${ST[u.status]}</span></span></button></li>`;
+function renderFinder() {
+  const list = units.filter((u) => (finder.type === 'all' || u.type === finder.type) && (!finder.avail || u.status !== 'sold')).sort((a, b) => b.floor - a.floor || a.no.localeCompare(b.no));
+  panel.innerHTML = `<p class="kicker dark">The residences</p><h3 class="sm">Find your place.</h3>
+    <div class="flt">${[['all', 'All'], ...Object.keys(P.types).map((k) => [k, P.types[k].name])].map(([k, l]) => `<button data-ft="${k}" aria-pressed="${finder.type === k}">${esc(l)}</button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="fAvail" ${finder.avail ? 'checked' : ''}> Hide sold homes</label>
+    <p class="count-l">${list.length} residences · pick a level on the right or a home below</p>
+    <ul class="u-list">${list.slice(0, 80).map((u) => unitRow(u, true)).join('')}</ul>`;
+  panel.hidden = false; panel.scrollTop = 0;
+}
+function renderFloorPanel() {
+  const fu = floorUnits(level), a = fu.filter((u) => u.status === 'available').length;
+  panel.innerHTML = `<button class="back" data-back>← Whole building</button><p class="kicker dark">${P.penthouseFloors.includes(level) ? 'Penthouse level' : 'Residential level'}</p>
+    <h3>Level ${pad(level, 2)}</h3><p class="sub">${a} of ${fu.length} residences available · tap one on the plan</p>
+    <ul class="u-list">${fu.map((u) => unitRow(u, false)).join('')}</ul>`;
+  panel.hidden = false; panel.scrollTop = 0;
+}
+function renderUnitPanel(u) {
+  panel.innerHTML = `<button class="back" data-back>← Level ${u.floor}</button><p class="kicker dark">Level ${u.floor} · ${esc(u.facing)}</p>
+    <h3 class="sm">Residence ${u.id}</h3><p class="sub">${esc(u.t.name)} · <span class="st ${u.status}">${ST[u.status]}</span></p>
+    <div class="mini-plan"><svg id="miniPlan" role="img" aria-label="Floor plan of ${esc(u.t.name)}"></svg></div>
+    <div class="facts"><div><span>Carpet</span><b>${sqft(u.t.carpet)}</b></div><div><span>Bedrooms</span><b>${u.t.bhk}</b></div><div><span>Bathrooms</span><b>${u.t.baths}</b></div><div><span>View</span><b>${esc(u.view)}</b></div></div>
+    <p class="price">${u.status === 'sold' ? 'Sold' : cr(u.price)}</p><p class="note">${esc(P.priceNote)}</p>
+    <div class="acts"><button class="btn btn-dark" data-act="inside">Go inside · 360°</button><div class="row"><button class="btn btn-ghost-dark" data-act="enquire">${u.status === 'sold' ? 'Join waitlist' : 'Enquire'}</button><button class="btn btn-ghost-dark" data-act="share">Copy link</button></div></div>`;
+  drawPlan($('#miniPlan'), u.type); panel.hidden = false; panel.scrollTop = 0;
+}
+panel.addEventListener('click', (e) => {
+  if (e.target.closest('[data-back]')) return back();
+  const ft = e.target.closest('[data-ft]'); if (ft) { finder.type = ft.dataset.ft; return renderFinder(); }
+  const b = e.target.closest('[data-unit]'); if (b) return openUnit(b.dataset.unit);
+  const a = e.target.closest('[data-act]'); if (!a || !unitSel) return; const u = unitSel;
+  if (a.dataset.act === 'inside') goInside(u);
+  if (a.dataset.act === 'enquire') { setInterest(`Residence ${u.id} (${u.t.name})`); goTo('#visit'); }
+  if (a.dataset.act === 'share') { const link = location.href.split('#')[0] + '#residence-' + u.id; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Link copied. Send it to your buyer.'), () => toast(link)); }
+});
+panel.addEventListener('change', (e) => { if (e.target.id === 'fAvail') { finder.avail = e.target.checked; renderFinder(); } });
+
+// ---- level cutaway
+function openFloor(L) {
+  if (!L) return; level = L; unitSel = null; unitHover = null;
+  const src = `assets/frames/cut/L${pad(cutKey(L), 2)}.jpg`; if (!cutImg.src.endsWith(src)) cutImg.src = src;
+  setMode('floor'); renderFloorPanel(); drawCut();
+}
+function drawCut() {
+  const d = cutData[cutKey(level)] || {}, fu = floorUnits(level); let html = '', tags = '';
+  const _ce = $('#cut'), cr0 = { width: _ce.offsetWidth, height: _ce.offsetHeight }, ir = 16 / 9; let bw, bh; if (cr0.width / cr0.height > ir) { bw = cr0.width; bh = bw / ir; } else { bh = cr0.height; bw = bh * ir; } const b = { w: bw, h: bh, ox: (cr0.width - bw) / 2, oy: (cr0.height - bh) / 2 };
+  fu.forEach((u) => {
+    const sh = d[u.no]; if (!sh) return; const on = unitSel && unitSel.id === u.id, hv = unitHover === u.id, col = COL[u.status];
+    html += `<polygon data-unit="${u.id}" points="${sh.poly.map(([x, y]) => `${(x * 1600).toFixed(1)},${(y * 900).toFixed(1)}`).join(' ')}" fill="${on ? '#f6f2eb' : col}" fill-opacity="${on ? 0.42 : hv ? 0.4 : unitSel ? 0.06 : 0.2}" stroke="${on ? '#fff' : col}" stroke-width="${on ? 3 : 2}" stroke-opacity="${on || hv ? 1 : 0.7}"/>`;
+    const x = b.ox + sh.anchor[0] * b.w, y = b.oy + sh.anchor[1] * b.h;
+    tags += `<button class="tag${on ? ' on' : ''}" data-unit="${u.id}" style="left:${x}px;top:${y}px;--c:${col}"><i></i><b>${u.id}</b>${esc(u.t.name)}</button>`;
+  });
+  cutSvg.innerHTML = html; cutTags.innerHTML = tags;
+}
+$('#cut').addEventListener('click', (e) => { const t = e.target.closest('[data-unit]'); if (t) openUnit(t.dataset.unit); });
+$('#cut').addEventListener('mouseover', (e) => { const t = e.target.closest('[data-unit]'); const id = t ? t.dataset.unit : null; if (id !== unitHover) { unitHover = id; drawCut(); } });
+addEventListener('resize', () => { if (mode === 'floor' || mode === 'unit') drawCut(); });
+
+function openUnit(id) {
+  const u = byId[id]; if (!u) return;
+  if (mode === 'orbit') enterDeep(false);
+  if (level !== u.floor || !(mode === 'floor' || mode === 'unit' || mode === 'inside')) openFloor(u.floor);
+  unitSel = u; setMode('unit'); renderUnitPanel(u); drawCut();
+  history.replaceState(null, '', '#residence-' + id);
+}
+function goInside(u) { unitSel = u; level = u.floor; tourUnit = u; setMode('inside'); goRoom(u.t.rooms[0]); }
 
 // ---------------------------------------------------------------- stills
 $$('[data-still]').forEach((im) => { im.src = P.stills[im.dataset.still]; im.loading = 'lazy'; });
@@ -164,49 +272,23 @@ function renderHomes() {
     list.slice(0, shown).map((u) => `<div class="h-row" role="row" tabindex="0" data-unit="${u.id}"><span class="id">${u.id}</span><span>${esc(u.t.name)} <span class="st ${u.status}">${u.status === 'hold' ? '· On hold' : ''}</span></span><span class="c3">${u.floor}</span><span class="c4">${sqft(u.t.carpet)}</span><span class="c5">${esc(u.view)}</span><span class="price">${cr(u.price)}</span></div>`).join('');
   $('#moreBtn').hidden = shown >= list.length;
 }
-$('#homesTable').addEventListener('click', (e) => { const r = e.target.closest('[data-unit]'); if (r) openResidence(r.dataset.unit); });
-$('#homesTable').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const r = e.target.closest('[data-unit]'); if (r) openResidence(r.dataset.unit); } });
+$('#homesTable').addEventListener('click', (e) => { const r = e.target.closest('[data-unit]'); if (r) { goTo('#orbit'); openUnit(r.dataset.unit); } });
+$('#homesTable').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const r = e.target.closest('[data-unit]'); if (r) { goTo('#orbit'); openUnit(r.dataset.unit); } } });
 $('#moreBtn').addEventListener('click', () => { shown += 12; renderHomes(); });
 renderHomes();
 
-// ---------------------------------------------------------------- drawer
-let cur = null, lastFocus = null;
-function openResidence(id) {
-  const u = byId[id]; if (!u) return; cur = u; lastFocus = document.activeElement;
-  const room = P.rooms[u.t.rooms[0]];
-  $('#dBody').innerHTML = `<p class="kicker dark">Level ${u.floor} · Residence ${u.no}</p><h3 class="d-title" id="dTitle">${u.id}</h3><p class="d-sub">${esc(u.t.name)} · <span class="st ${u.status}">${ST[u.status]}</span></p>
-    <button class="d-img" data-act="tour"><img src="${room.thumb.replace('-thumb', '')}" alt=""><span>Step inside · 360°</span></button>
-    <div class="d-grid"><div><span>Carpet area</span><b>${sqft(u.t.carpet)}</b></div><div><span>Bedrooms</span><b>${u.t.bhk}</b></div><div><span>Bathrooms</span><b>${u.t.baths}</b></div><div><span>Level</span><b>${u.floor} of ${P.floors}</b></div><div><span>Facing</span><b>${esc(u.facing)}</b></div><div><span>View</span><b>${esc(u.view)}</b></div></div>
-    <p class="d-price">${u.status === 'sold' ? 'Sold' : cr(u.price)}</p><p class="d-note">${esc(P.priceNote)}</p>
-    <div class="d-actions"><button class="btn btn-dark" data-act="tour">Step inside in 360°</button><div class="row"><button class="btn btn-ghost-dark" data-act="tower">See it on the tower</button><button class="btn btn-ghost-dark" data-act="plan">Floor plan</button></div><div class="row"><button class="btn btn-ghost-dark" data-act="enquire">${u.status === 'sold' ? 'Join waitlist' : 'Enquire'}</button><button class="btn btn-ghost-dark" data-act="share">Copy link</button></div></div>`;
-  $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false'); if (lenis) lenis.stop();
-  history.replaceState(null, '', '#residence-' + id); setTimeout(() => $('.d-x').focus(), 60);
-}
-function closeDrawer() { const d = $('#drawer'); if (!d.classList.contains('open')) return; d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); if (lenis) lenis.start(); history.replaceState(null, '', location.pathname + location.search); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
-$('#drawer').addEventListener('click', (e) => {
-  if (e.target.closest('[data-close]')) return closeDrawer();
-  const a = e.target.closest('[data-act]'); if (!a || !cur) return; const u = cur, act = a.dataset.act;
-  if (act === 'share') { const link = location.href.split('#')[0] + '#residence-' + u.id; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Link copied. Send it to your buyer.'), () => toast(link)); return; }
-  closeDrawer();
-  setTimeout(() => {
-    if (act === 'tour') { tourUnit = u; goRoom(u.t.rooms[0]); goTo('#inside'); }
-    if (act === 'tower') { goTo('#orbit'); setTimeout(() => openFloor(u.floor), 900); }
-    if (act === 'plan') { selectPlan(u.type); goTo('#plans'); }
-    if (act === 'enquire') { setInterest(`Residence ${u.id} (${u.t.name})`); goTo('#visit'); }
-  }, 80);
-});
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); if (!panel.hidden) { panel.hidden = true; selected = 0; drawFloors(); } } });
-
-// ---------------------------------------------------------------- 360 inside
+// ---------------------------------------------------------------- inside (360°, inside the tower section)
 let viewer = null, markers = null, tourRoom = 'living', tourUnit = null;
 const roomKeys = Object.keys(P.rooms);
-function renderRooms() { $('#rooms').innerHTML = roomKeys.map((k) => `<button class="room" data-room="${k}" aria-selected="${k === tourRoom}">${esc(P.rooms[k].title)}</button>`).join(''); $('#iChip').innerHTML = `<b>${esc(P.rooms[tourRoom].title)}</b><span>${tourUnit ? `Residence ${tourUnit.id} · ${esc(tourUnit.t.name)}` : 'Real 360° photography · drag to look around'}</span>`; }
+function renderRooms() {
+  const keys = tourUnit ? [...tourUnit.t.rooms, 'plaza', 'lobby', 'pool'] : roomKeys;
+  $('#rooms').innerHTML = keys.map((k) => `<button class="room" data-room="${k}" aria-selected="${k === tourRoom}">${esc(P.rooms[k].title)}</button>`).join('');
+  $('#iChip').innerHTML = `<b>${esc(P.rooms[tourRoom].title)}</b><span>${tourUnit ? `Residence ${tourUnit.id} · ${esc(tourUnit.t.name)} · drag to look around` : 'Drag to look around'}</span>`;
+}
 function markerList(key) { return P.rooms[key].hotspots.map((h, i) => h.go ? { id: `g${key}${i}`, position: { yaw: h.yaw, pitch: h.pitch }, html: `<div class="hot"><div class="ring">→</div><div class="lbl">${esc(h.label)}</div></div>`, anchor: 'center left', data: { go: h.go } } : { id: `i${key}${i}`, position: { yaw: h.yaw, pitch: h.pitch }, html: '<div class="info-dot">i</div>', anchor: 'center center', tooltip: { content: esc(h.info), position: 'top center' } }); }
 function initViewer() { if (viewer) return; const r = P.rooms[tourRoom]; viewer = new Viewer({ container: $('#viewer'), panorama: r.file, defaultYaw: r.yaw, defaultPitch: -0.03, defaultZoomLvl: 20, mousewheelCtrlKey: true, loadingTxt: '', navbar: ['zoom', 'fullscreen'], plugins: [[MarkersPlugin, { markers: markerList(tourRoom) }]] }); markers = viewer.getPlugin(MarkersPlugin); markers.addEventListener('select-marker', ({ marker }) => { const d = marker.config.data; if (d && d.go) goRoom(d.go); }); }
-function goRoom(key) { tourRoom = key; renderRooms(); if (!viewer) { initViewer(); return; } const r = P.rooms[key]; markers.clearMarkers(); viewer.setPanorama(r.file, { position: { yaw: r.yaw, pitch: -0.03 }, zoom: 20, transition: { speed: 1300, rotation: true, effect: 'fade' } }).then(() => { if (tourRoom === key) markers.setMarkers(markerList(key)); }).catch(() => {}); }
+function goRoom(key) { tourRoom = key; renderRooms(); if (!viewer) { initViewer(); return; } const r = P.rooms[key]; markers.clearMarkers(); viewer.setPanorama(r.file, { position: { yaw: r.yaw, pitch: -0.03 }, zoom: 20, transition: { speed: 1100, rotation: true, effect: 'fade' } }).then(() => { if (tourRoom === key) markers.setMarkers(markerList(key)); }).catch(() => {}); }
 $('#rooms').addEventListener('click', (e) => { const b = e.target.closest('[data-room]'); if (b) goRoom(b.dataset.room); });
-renderRooms();
-new IntersectionObserver((en, ob) => { if (en.some((x) => x.isIntersecting)) { initViewer(); ob.disconnect(); } }, { rootMargin: '400px' }).observe($('#inside'));
 
 // ---------------------------------------------------------------- life, plans, visit
 $('#lifeRow').innerHTML = P.gallery.map((g) => `<figure class="life-card"><div class="im"><img src="${g.photo}" alt="${esc(g.title)}" loading="lazy"></div><b>${esc(g.title)}</b><p>${esc(g.text)}</p></figure>`).join('');
@@ -218,7 +300,7 @@ function selectPlan(k) {
   const t = P.types[k], av = units.filter((u) => u.type === k && u.status === 'available').length, from = Math.min(...units.filter((u) => u.type === k).map((u) => u.price));
   $('#planSide').innerHTML = `<p class="kicker dark">${esc(t.label)}</p><h3>${esc(t.name)}</h3><p class="sub">${av} available</p><dl><dt>Carpet area</dt><dd>${sqft(t.carpet)}</dd><dt>Bedrooms</dt><dd>${t.bhk}</dd><dt>Bathrooms</dt><dd>${t.baths}</dd></dl><p class="sub" style="margin:0">From</p><p class="from">${cr(from)}</p><button class="btn btn-dark" data-p="tour">Step inside in 360°</button><button class="btn btn-ghost-dark" data-p="tower">Find it on the tower</button>`;
 }
-$('#planSide').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; const s = units.find((u) => u.type === planType && u.status === 'available') || units.find((u) => u.type === planType); if (b.dataset.p === 'tour') { tourUnit = s; goRoom(P.types[planType].rooms[0]); goTo('#inside'); } else { goTo('#orbit'); setTimeout(() => openFloor(s.floor), 900); } });
+$('#planSide').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; const s = units.find((u) => u.type === planType && u.status === 'available') || units.find((u) => u.type === planType); goTo('#orbit'); openUnit(s.id); if (b.dataset.p === 'tour') goInside(s); });
 selectPlan(planType);
 $('#loc').innerHTML = P.landmarks.map(([n, t]) => `<li><span>${esc(n)}</span><b>${esc(t)}</b></li>`).join('');
 const baseOpts = [...Object.values(P.types).map((t) => t.name), 'Not sure yet'];
@@ -234,5 +316,5 @@ $('#form').addEventListener('submit', (e) => { e.preventDefault(); const f = e.t
   drawFilm(true); $('#pre').classList.add('done'); ScrollTrigger.refresh();
   await loadAll(filmUrls.slice(F.descent));
   await loadAll(orbitUrls); drawOrbit(true);
-  const m = location.hash.match(/^#residence-(\d{2}-\d{2})$/); if (m && byId[m[1]]) openResidence(m[1]);
+  const m = location.hash.match(/^#residence-(\d{2}-\d{2})$/); if (m && byId[m[1]]) { goTo('#orbit'); openUnit(m[1]); }
 })();
