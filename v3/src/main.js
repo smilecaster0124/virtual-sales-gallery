@@ -26,7 +26,7 @@ for (let f = 1; f <= P.floors; f++) {
     const id = `${String(f).padStart(2, '0')}-${u.no}`, r = rnd(), pSold = 0.2 + f * 0.012 + (u.type === 'T2' ? 0.1 : 0);
     let status = r < pSold ? 'sold' : r < pSold + 0.08 ? 'hold' : 'available'; if (P.overrides[id]) status = P.overrides[id];
     const t = P.types[u.type];
-    units.push({ id, floor: f, ...u, t, status, price: t.basePrice * (1 + 0.007 * (f - 1)) * (u.facing.startsWith('Sea') ? 1.06 : 1) });
+    units.push({ id, floor: f, ...u, t, status, price: t.basePrice * (1 + 0.007 * (f - 1)) * (u.facing.startsWith('Aravalli') ? 1.06 : 1) });
   });
 }
 const byId = Object.fromEntries(units.map((u) => [u.id, u]));
@@ -94,7 +94,7 @@ let mode = 'orbit', level = 0, unitSel = null, unitHover = null;
 const finder = { type: 'all', avail: true };
 fetch('assets/frames/orbit_polys.json').then((r) => r.json()).then((j) => { polys = j; drawFloors(); }).catch(() => {});
 fetch('assets/frames/cut_polys.json').then((r) => r.json()).then((j) => { cutData = j; if (mode === 'floor' || mode === 'unit') drawCut(); }).catch(() => {});
-const CUT_KEYS = [8, 22, 34];
+const CUT_KEYS = [18, 28, 36];
 const cutKey = (L) => (P.penthouseFloors.includes(L) ? 40 : CUT_KEYS.reduce((a, b) => (Math.abs(b - L) < Math.abs(a - L) ? b : a)));
 const frameIdx = () => ((Math.round(angle) % F.orbit) + F.orbit) % F.orbit;
 const canTurn = () => mode === 'orbit' || mode === 'tower';

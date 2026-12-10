@@ -6,7 +6,7 @@
 window.PROJECT = {
   name: "Aurelia",
   fullName: "Aurelia Residences",
-  location: "Seafront, Mumbai",
+  location: "Gurugram, Haryana",
   rera: "RERA No. P0000000000 (placeholder)",
   possession: "2030",
   landArea: "3.1",
@@ -23,22 +23,22 @@ window.PROJECT = {
     PH:  { name: "4 BHK Sky Penthouse", label: "Type PH", bhk: 4, baths: 5, carpet: 4100, basePrice: 18.50, rooms: ["terrace", "living", "bedroom", "bath", "balcony"] },
   },
   standardStack: [
-    { no: "01", type: "T3",  facing: "Sea-facing (West)", view: "Arabian Sea" },
+    { no: "01", type: "T3",  facing: "Aravalli-facing (West)", view: "Aravalli hills" },
     { no: "02", type: "T2",  facing: "North", view: "City skyline" },
-    { no: "03", type: "T3S", facing: "Sea-facing (South-West)", view: "Sea & sunset" },
+    { no: "03", type: "T3S", facing: "Aravalli-facing (South-West)", view: "Hills & sunset" },
     { no: "04", type: "T3",  facing: "East", view: "Garden & city" },
   ],
   penthouseStack: [
-    { no: "01", type: "PH", facing: "Sea-facing, 270°", view: "Panoramic sea & city" },
+    { no: "01", type: "PH", facing: "Aravalli-facing, 270°", view: "Panoramic hills & city" },
     { no: "02", type: "PH", facing: "City-facing, 270°", view: "Panoramic city" },
   ],
   overrides: { "27-03": "available", "40-01": "hold", "39-02": "available" },
 
   // Rendered film (Blender, Cycles). Frames live in assets/frames/<sequence>/NNN.jpg
-  film: { descent: 32, build: 40, orbit: 48, width: 1280, height: 720 },
+  film: { descent: 20, build: 32, orbit: 48, width: 1280, height: 720 },
   stills: {
-    hero: "assets/frames/stills/hero_dusk.jpg", aerial: "assets/frames/stills/aerial.jpg",
-    podium: "assets/frames/stills/podium.jpg", crown: "assets/frames/stills/crown.jpg",
+    hero: "assets/frames/stills/gurgaon_wide.jpg", aerial: "assets/frames/stills/golden_aerial.jpg",
+    podium: "assets/frames/stills/podium.jpg", crown: "assets/frames/stills/gurgaon_close.jpg",
   },
 
   // 360° rooms: real photographed panoramas (Poly Haven, CC0). yaw/pitch in radians.
@@ -51,8 +51,8 @@ window.PROJECT = {
                   { info: "Cove lighting and full-height drapes", yaw: 0.2, pitch: 0.25 } ] },
     bath:    { group: "Residence", title: "En-suite bathroom", file: "assets/pano/bath.jpg", thumb: "assets/photos/bath-thumb.jpg", yaw: 3.14,
       hotspots: [ { go: "bedroom", label: "Bedroom", yaw: 1.57, pitch: -0.08 }, { info: "Walk-in rain shower, large-format tiles", yaw: 4.2, pitch: 0.05 } ] },
-    balcony: { group: "Residence", title: "Sea-view balcony", file: "assets/pano/balcony.jpg", thumb: "assets/photos/balcony-thumb.jpg", yaw: 1.95,
-      hotspots: [ { go: "living", label: "Living room", yaw: 4.7, pitch: -0.08 }, { info: "Uninterrupted sea view", yaw: 1.7, pitch: -0.05 } ] },
+    balcony: { group: "Residence", title: "Sunset balcony", file: "assets/pano/balcony.jpg", thumb: "assets/photos/balcony-thumb.jpg", yaw: 1.95,
+      hotspots: [ { go: "living", label: "Living room", yaw: 4.7, pitch: -0.08 }, { info: "Open view to the Aravallis", yaw: 1.7, pitch: -0.05 } ] },
     terrace: { group: "Residence", title: "Penthouse sky terrace", file: "assets/pano/terrace.jpg", thumb: "assets/photos/terrace-thumb.jpg", yaw: 2.3,
       hotspots: [ { go: "living", label: "Living room", yaw: 4.7, pitch: -0.08 }, { info: "Frameless glass balustrade, 270° view", yaw: 2.0, pitch: -0.12 } ] },
     plaza:   { group: "Amenities", title: "Arrival plaza", file: "assets/pano/plaza.jpg", thumb: "assets/photos/plaza-thumb.jpg", yaw: 0.15,
@@ -66,17 +66,17 @@ window.PROJECT = {
   gallery: [
     { photo: "assets/photos/plaza.jpg",   title: "Arrival plaza",  text: "A reflecting pool and a glass pavilion lead you home." },
     { photo: "assets/photos/lobby.jpg",   title: "The lobby",      text: "A triple-height glass atrium, lit like a gallery." },
-    { photo: "assets/photos/terrace.jpg", title: "Sky terrace",    text: "Frameless glass, the city below and the sea beyond." },
+    { photo: "assets/photos/terrace.jpg", title: "Sky terrace",    text: "Frameless glass, the city below and the Aravallis beyond." },
     { photo: "assets/photos/living.jpg",  title: "Living spaces",  text: "Open-plan living and dining with garden light." },
     { photo: "assets/photos/bedroom.jpg", title: "Master suite",   text: "Soft cove lighting, full-height drapes, hotel calm." },
     { photo: "assets/photos/bath.jpg",    title: "Bathrooms",      text: "Large-format stone and a walk-in rain shower." },
     { photo: "assets/photos/pool.jpg",    title: "Garden pool",    text: "A tropical pool deck in the middle of the city." },
-    { photo: "assets/photos/balcony.jpg", title: "Sea-view decks", text: "Every sea-facing home gets the horizon." },
+    { photo: "assets/photos/balcony.jpg", title: "Sunset decks", text: "Every west-facing home gets the sunset." },
   ],
 
   landmarks: [
-    ["Coastal road access", "3 min"], ["Metro station", "6 min"], ["International school", "8 min"], ["Business district", "15 min"],
-    ["Multi-speciality hospital", "9 min"], ["Sea-link", "7 min"], ["Shopping & dining", "5 min"], ["International airport", "35 min"],
+    ["Golf Course Extension Road", "3 min"], ["Metro station", "6 min"], ["International school", "8 min"], ["Cyber City", "15 min"],
+    ["Multi-speciality hospital", "9 min"], ["Rapid Metro", "7 min"], ["Shopping & dining", "5 min"], ["IGI Airport", "35 min"],
   ],
   amenities: [
     "Arrival plaza with reflecting pool", "Triple-height lobby & concierge", "Garden pool & cabanas", "Sky lounge on level 36",
